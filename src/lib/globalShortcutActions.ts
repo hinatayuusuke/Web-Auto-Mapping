@@ -9,11 +9,13 @@ export type GlobalShortcutActionId =
   | 'cell-icon-previous'
   | 'cell-icon-next'
   | 'cell-icon-place-current'
-  | 'cell-icon-remove-current';
+  | 'cell-icon-remove-current'
+  | 'history-undo'
+  | 'history-redo';
 
 export type GlobalShortcutActionDefinition = {
   defaultShortcut: string;
-  group: 'Forward Edge' | 'Cell Icon';
+  group: 'Forward Edge' | 'Cell Icon' | 'History';
   id: GlobalShortcutActionId;
   label: string;
 };
@@ -73,6 +75,18 @@ export const GLOBAL_SHORTCUT_ACTIONS: GlobalShortcutActionDefinition[] = [
     id: 'cell-icon-remove-current',
     label: 'Remove current cell',
   },
+  {
+    defaultShortcut: 'Ctrl+Alt+Z',
+    group: 'History',
+    id: 'history-undo',
+    label: 'Undo',
+  },
+  {
+    defaultShortcut: 'Ctrl+Alt+Y',
+    group: 'History',
+    id: 'history-redo',
+    label: 'Redo',
+  },
 ];
 
 export function executeGlobalShortcutAction(actionId: GlobalShortcutActionId) {
@@ -105,6 +119,12 @@ export function executeGlobalShortcutAction(actionId: GlobalShortcutActionId) {
       return;
     case 'cell-icon-remove-current':
       state.removeCurrentCellIcon();
+      return;
+    case 'history-undo':
+      state.undo();
+      return;
+    case 'history-redo':
+      state.redo();
       return;
   }
 }

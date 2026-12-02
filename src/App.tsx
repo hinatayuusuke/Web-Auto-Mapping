@@ -323,7 +323,8 @@ function App() {
         return;
       }
 
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      // WHY: Alt 付きの履歴操作は global shortcut に任せ、前面でも履歴が二重に進まないようにする。
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z') {
         event.preventDefault();
 
         if (event.shiftKey) {
@@ -334,7 +335,7 @@ function App() {
         return;
       }
 
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'y') {
         event.preventDefault();
         redo();
         return;
@@ -817,7 +818,7 @@ function App() {
         <PanelHeading
           eyebrow="Tauri"
           title="Global Shortcuts"
-          body="Forward Edge and current-cell icon helpers"
+          body="Forward Edge, current-cell icons, and Undo / Redo"
         />
         <GlobalShortcutSettings supported={supportsGlobalArrowCapture} />
       </section>

@@ -3150,3 +3150,44 @@
 - `npm run tauri:build -- --no-bundle` 成功（Tauri release 実行ファイル生成）。
 - `git diff --check` 成功。
 - ユーザー指定により動作テスト・追加テストコードの作成は行わず、ビルドテストのみ実施。
+
+**2026-12-02 14:06 (Asia/Taipei) — Undo / Redo グローバルショートカット追加**
+
+### Summary
+- グローバルショートカットに History の Undo / Redo を追加し、既定キーでの二重実行を防止。
+
+### Context / Goal
+- 他アプリが前面でも編集履歴の「前へ・次へ」を操作できるようにする。
+- 既存のキー変更・個別無効化・設定保存・登録状態表示を利用する。
+
+### Changes
+- history-undo / history-redo を定義し、既存ストアの undo() / redo() へ接続。
+- History グループと既定キー Ctrl+Alt+Z / Ctrl+Alt+Y を設定画面に追加。
+- アプリ内 Undo / Redo のキー判定から Alt 付きを除外し、既定のグローバル操作との重複実行を防止。
+- 操作方法、既存設定への追加、Alt 付き操作の登録依存をドキュメントへ記載。
+
+### Files Touched
+- `src/lib/globalShortcutActions.ts` — History の操作ID・グループ・既定キー・実行処理を追加。
+- `src/components/GlobalShortcutSettingsDialog.tsx` — History グループ表示と説明文を更新。
+- `src/App.tsx` — Alt 付き履歴キーの二重実行防止と説明文を更新。
+- `Doc/GlobalHistoryShortcuts.md` — 利用方法と設定・キー判定の注意点を追加。
+- `.agent/changes.md` — 本タスクの変更記録を追記。
+
+### Behavioral Impact
+- Tauri の Global Shortcuts で Undo / Redo を登録・変更・個別無効化できる。
+- 既存設定の読込処理により新しい2操作が既定値で補完され、マスター On の既存環境では登録対象になる。
+- Alt 付き Undo / Redo はグローバル登録側が担当するため、無効時・登録失敗時には実行しない。
+- Ctrl/Cmd+Z、Ctrl/Cmd+Shift+Z、Ctrl/Cmd+Y と編集履歴の保存形式は維持。
+
+### Risk & Mitigation
+- Risk: OS や他アプリとのキー衝突、既存環境への新しいキー登録。
+- Mitigation: 既存の登録失敗表示・キー変更・個別無効化を利用し、更新後の登録条件を Doc に明記。
+- Risk: アプリ前面で履歴が一度に2段階進む。
+- Mitigation: Alt 付きはアプリ内キー処理から除外し、実際のキーハンドラーを取り出した検証で既定キーの除外を確認。
+
+### Tests / Verification
+- `npm run build` 成功（TypeScript 型チェックと Vite 本番ビルド）。
+- Node + esbuild の一時検証で、既定値、既存設定の保持と新規操作補完、Undo / Redo の1段階操作、空履歴、新規編集時の Redo 破棄を確認。
+- 同検証で実際の App.tsx のキーハンドラーを実行し、Ctrl+Alt+Z/Y がアプリ内履歴を操作しないことと、既存の Ctrl/Cmd 履歴キーが動くことを確認。
+- `git diff --check` 成功。
+- Tauri 実機での OS 登録・他アプリ前面での操作は未実施。

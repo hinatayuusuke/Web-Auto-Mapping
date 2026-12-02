@@ -21,7 +21,7 @@ type GlobalShortcutSettingsDialogProps = {
   supported: boolean;
 };
 
-const SHORTCUT_GROUPS = ['Forward Edge', 'Cell Icon'] as const;
+const SHORTCUT_GROUPS = ['Forward Edge', 'Cell Icon', 'History'] as const;
 const MODIFIER_KEYS = new Set(['Alt', 'Control', 'Meta', 'Shift']);
 
 export function GlobalShortcutSettingsDialog({
@@ -114,7 +114,7 @@ export function GlobalShortcutSettingsDialog({
               Global Shortcuts
             </h3>
             <p className="mt-1 text-sm leading-5 text-[var(--color-text-soft)]">
-              Forward Edge and current-cell icon helpers only
+              Forward Edge, current-cell icons, and Undo / Redo
             </p>
           </div>
           <button
