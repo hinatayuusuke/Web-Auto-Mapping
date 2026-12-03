@@ -50,3 +50,125 @@ select,
 textarea {
   font: inherit;
 }
+
+.workspace-layout {
+  grid-template-columns: clamp(220px, 18vw, 280px) minmax(0, 1fr) clamp(220px, 18vw, 280px);
+}
+
+.shell-panel {
+  container: side-panel / inline-size;
+}
+
+/* WHY: 各列の実幅で縮小する。変数はコンテナの子で評価し、cqi が画面幅を参照するのを防ぐ。 */
+.shell-panel__header,
+.shell-panel__body {
+  --panel-copy-size: clamp(12px, calc(3.333cqi + 4.667px), 14px);
+  --panel-heading-size: clamp(14px, calc(3.333cqi + 6.667px), 16px);
+  --panel-title-size: clamp(16px, calc(3.333cqi + 8.667px), 18px);
+  --panel-padding: clamp(12px, calc(13.333cqi - 17.333px), 20px);
+  --panel-gap: clamp(4px, calc(6.667cqi - 10.667px), 8px);
+  --panel-control-padding: clamp(8px, calc(6.667cqi - 6.667px), 12px);
+  padding: var(--panel-padding);
+}
+
+.shell-panel__title {
+  font-size: var(--panel-title-size);
+}
+
+.shell-panel__sections {
+  gap: clamp(16px, calc(13.333cqi - 13.333px), 24px);
+}
+
+.shell-panel__sections > section {
+  display: grid;
+  gap: clamp(8px, calc(6.667cqi - 6.667px), 12px);
+}
+
+/* WHY: section を grid にしたため、既存 space-y の余白と二重加算しない。 */
+.shell-panel__sections > section > * {
+  margin-block: 0;
+  min-width: 0;
+}
+
+.shell-panel :is(.panel-copy, .panel-action, .panel-input) {
+  font-size: var(--panel-copy-size);
+  line-height: 1.5;
+}
+
+.shell-panel .panel-copy {
+  overflow-wrap: anywhere;
+}
+
+.shell-panel .panel-heading h3 {
+  font-size: var(--panel-heading-size);
+}
+
+.shell-panel :is(.shell-panel__title, .panel-heading h3, .panel-field-label, .panel-action) {
+  white-space: nowrap;
+}
+
+.shell-panel .panel-input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--panel-control-padding);
+}
+
+.shell-panel .panel-action {
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--panel-control-padding);
+}
+
+.shell-panel .panel-icon-button {
+  min-width: 36px;
+  min-height: clamp(36px, calc(6.667cqi + 21.333px), 40px);
+}
+
+.shell-panel .panel-palette-icon {
+  width: clamp(22px, 10cqi, 28px);
+  height: clamp(22px, 10cqi, 28px);
+}
+
+.shell-panel .panel-edge-preview {
+  width: clamp(20px, calc(6.667cqi + 5.333px), 24px);
+  height: clamp(20px, calc(6.667cqi + 5.333px), 24px);
+}
+
+.shell-panel .panel-control-icon {
+  width: clamp(16px, calc(6.667cqi + 1.333px), 20px);
+  height: clamp(16px, calc(6.667cqi + 1.333px), 20px);
+}
+
+.shell-panel .panel-movement-button {
+  width: clamp(48px, calc(26.667cqi - 10.667px), 64px);
+  height: clamp(48px, calc(26.667cqi - 10.667px), 64px);
+}
+
+.shell-panel .panel-facing {
+  font-size: var(--panel-title-size);
+}
+
+.shell-panel :is(.panel-movement, .panel-shortcut-summary, .panel-stat) {
+  gap: var(--panel-gap);
+}
+
+.shell-panel .panel-shortcut-summary .panel-action {
+  flex-shrink: 0;
+}
+
+.shell-panel :is(button, input, select):focus-visible {
+  outline: 2px solid var(--color-text-soft);
+  outline-offset: 2px;
+}
+
+/* NOTE: 本文が12pxになる列幅で縮小を止めてから、見出し・操作ラベルの折り返しを許可する。説明文は常に折り返す。 */
+@container side-panel (max-width: 220px) {
+  .shell-panel :is(.shell-panel__title, .panel-heading h3, .panel-field-label, .panel-action) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .shell-panel .panel-shortcut-summary {
+    flex-wrap: wrap;
+  }
+}

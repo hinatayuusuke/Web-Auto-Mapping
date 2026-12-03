@@ -548,9 +548,9 @@ function App() {
       <section className="space-y-3">
         <PanelHeading eyebrow="Document" title="Map Title" />
         <label className="grid gap-2">
-          <span className="text-sm text-[var(--color-text-soft)]">Title</span>
+          <span className="panel-field-label panel-copy text-[var(--color-text-soft)]">Title</span>
           <input
-            className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-[var(--color-text-strong)] outline-none ring-0 transition focus:border-[var(--color-border-strong)]"
+            className="panel-input rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-strong)] outline-none ring-0 transition focus:border-[var(--color-border-strong)]"
             value={mapTitle}
             onChange={(event) => setMapTitle(event.target.value)}
           />
@@ -560,9 +560,9 @@ function App() {
       <section className="space-y-3">
         <PanelHeading eyebrow="Floors" title="Floor Selector" />
         <label className="grid gap-2">
-          <span className="text-sm text-[var(--color-text-soft)]">Selected Floor</span>
+          <span className="panel-field-label panel-copy text-[var(--color-text-soft)]">Selected Floor</span>
           <select
-            className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-[var(--color-text-strong)] outline-none ring-0 transition focus:border-[var(--color-border-strong)]"
+            className="panel-input rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-strong)] outline-none ring-0 transition focus:border-[var(--color-border-strong)]"
             value={selectedFloor?.id ?? ''}
             onChange={(event) => setSelectedFloor(event.target.value)}
           >
@@ -590,9 +590,9 @@ function App() {
         </div>
         {selectedFloor ? (
           <label className="grid gap-2">
-            <span className="text-sm text-[var(--color-text-soft)]">Selected Floor Name</span>
+            <span className="panel-field-label panel-copy text-[var(--color-text-soft)]">Selected Floor Name</span>
             <input
-              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-[var(--color-text-strong)] outline-none ring-0 transition focus:border-[var(--color-border-strong)]"
+              className="panel-input rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-strong)] outline-none ring-0 transition focus:border-[var(--color-border-strong)]"
               value={selectedFloor.name}
               onChange={(event) => renameFloor(selectedFloor.id, event.target.value)}
             />
@@ -897,7 +897,7 @@ function App() {
           <ShortcutButton label="Save JSON" onClick={handleExport} />
           <ShortcutButton label="Load JSON" onClick={handleImportClick} />
         </div>
-        <div className="border-t border-[var(--color-border)] pt-3 text-sm leading-6 text-[var(--color-text-soft)]">
+        <div className="panel-copy border-t border-[var(--color-border)] pt-3 text-[var(--color-text-soft)]">
           <p>Auto save target: `{storageDescriptor.label}`</p>
         </div>
         {ioNotice ? <NoticeCard message={ioNotice.message} tone={ioNotice.tone} /> : null}
@@ -957,7 +957,7 @@ function App() {
             </div>
           </main>
         ) : (
-          <main className="grid min-h-0 flex-1 gap-2 overflow-y-auto [grid-template-columns:minmax(220px,264px)_minmax(0,1fr)_minmax(220px,264px)] overflow-x-hidden xl:[grid-template-columns:280px_minmax(0,1fr)_280px]">
+          <main className="workspace-layout grid min-h-0 flex-1 gap-2 overflow-y-auto overflow-x-hidden">
             {navigatorPanel}
             {mapSection}
             {workspacePanel}
@@ -992,12 +992,12 @@ type PanelHeadingProps = {
 
 function PanelHeading({ eyebrow, title, body }: PanelHeadingProps) {
   return (
-    <div>
+    <div className="panel-heading">
       <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--color-muted)]">{eyebrow}</p>
       <h3 className="mt-1 text-base font-semibold tracking-[-0.02em] text-[var(--color-text-strong)]">
         {title}
       </h3>
-      {body ? <p className="mt-1 text-sm leading-5 text-[var(--color-text-soft)]">{body}</p> : null}
+      {body ? <p className="panel-copy mt-1 text-[var(--color-text-soft)]">{body}</p> : null}
     </div>
   );
 }
@@ -1009,9 +1009,9 @@ type KeyValueRowProps = {
 
 function KeyValueRow({ label, value }: KeyValueRowProps) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] py-2 last:border-b-0">
-      <dt className="text-sm text-[var(--color-text-soft)]">{label}</dt>
-      <dd className="text-sm font-medium capitalize text-[var(--color-text-strong)]">{value}</dd>
+    <div className="panel-stat flex items-center justify-between gap-3 border-b border-[var(--color-border)] py-2 last:border-b-0">
+      <dt className="panel-copy text-[var(--color-text-soft)]">{label}</dt>
+      <dd className="panel-copy font-medium capitalize text-[var(--color-text-strong)]">{value}</dd>
     </div>
   );
 }
@@ -1027,7 +1027,7 @@ function NoticeCard({ message, tone }: NoticeCardProps) {
         : 'border-sky-400/60 text-sky-100';
 
   return (
-    <div className={`border-l-2 pl-3 text-sm leading-6 ${toneClass}`}>
+    <div className={`panel-copy border-l-2 pl-3 ${toneClass}`}>
       {message}
     </div>
   );
@@ -1096,7 +1096,7 @@ function ActionButton({ active, disabled = false, label, onClick }: ActionButton
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-2xl border px-4 py-3 text-sm font-medium capitalize transition ${
+      className={`panel-action rounded-2xl border px-4 py-3 text-sm font-medium capitalize transition ${
         disabled
           ? 'cursor-not-allowed border-[var(--color-border)] bg-[rgba(255,255,255,0.02)] text-[var(--color-muted)]'
           : active
@@ -1121,7 +1121,7 @@ function ShortcutButton({ disabled = false, label, onClick }: ShortcutButtonProp
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-2xl border px-4 py-3 text-sm font-medium transition ${
+      className={`panel-action rounded-2xl border px-4 py-3 text-sm font-medium transition ${
         disabled
           ? 'cursor-not-allowed border-[var(--color-border)] bg-[rgba(255,255,255,0.02)] text-[var(--color-muted)]'
           : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-soft)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-strong)]'
@@ -1149,12 +1149,12 @@ function ForwardEdgeShortcutButton({
       onClick={onClick}
       aria-label={`${keyLabel} ${getForwardEdgeIntentLabel(intent)}`}
       title={`${keyLabel} ${getForwardEdgeIntentLabel(intent)}`}
-      className="grid min-h-10 grid-cols-[1.1rem_1fr] items-center gap-1 bg-[var(--color-panel)] px-2 py-1 transition hover:bg-[rgba(255,255,255,0.03)]"
+      className="panel-icon-button grid min-h-10 grid-cols-[1.1rem_1fr] items-center gap-1 bg-[var(--color-panel)] px-2 py-1 transition hover:bg-[rgba(255,255,255,0.03)]"
     >
       <span className="text-[11px] font-semibold leading-none text-[var(--color-muted)]">
         {keyLabel}
       </span>
-      <span className="mx-auto size-6">
+      <span className="panel-edge-preview mx-auto size-6">
         <ForwardEdgeShortcutPreview intent={intent} />
       </span>
     </button>
@@ -1205,8 +1205,8 @@ function IconButton({
     size === 'toolbar'
       ? 'min-w-0 rounded-xl px-2 py-1.5'
       : size === 'square'
-        ? 'size-16 rounded-2xl p-0'
-      : 'min-h-11 rounded-2xl px-3 py-2';
+        ? 'panel-movement-button size-16 rounded-2xl p-0'
+      : 'panel-icon-button min-h-11 rounded-2xl px-3 py-2';
   const toneClass =
     tone === 'danger'
       ? 'border-rose-500/60 bg-rose-500/8 text-rose-100 hover:border-rose-300/80 hover:text-rose-50'
@@ -1229,7 +1229,7 @@ function IconButton({
           : toneClass
       }`}
     >
-      <span className={size === 'toolbar' ? 'size-4' : size === 'square' ? 'size-5' : 'size-4.5'}>
+      <span className={size === 'toolbar' ? 'size-4' : 'panel-control-icon ' + (size === 'square' ? 'size-5' : 'size-4.5')}>
         {icon}
       </span>
       {badge ? (
@@ -1256,13 +1256,13 @@ function CellIconChoiceButton({ active, kind, onClick }: CellIconChoiceButtonPro
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`flex min-h-10 items-center justify-center bg-[var(--color-panel)] p-1 transition ${
+      className={`panel-icon-button flex min-h-10 items-center justify-center bg-[var(--color-panel)] p-1 transition ${
         active
           ? 'relative z-10 bg-[rgba(87,159,255,0.12)] text-[var(--color-text-strong)] shadow-[inset_0_0_0_1px_var(--color-border-strong)]'
           : 'text-[var(--color-text-soft)] hover:bg-[rgba(255,255,255,0.03)]'
       }`}
     >
-      <span className="size-7">
+      <span className="panel-palette-icon size-7">
         <CellIconPreview kind={kind} />
       </span>
     </button>
@@ -1304,13 +1304,13 @@ function EditToolChoiceButton({ active, onClick, tool }: EditToolChoiceButtonPro
       aria-label={label}
       aria-pressed={active}
       title={label}
-      className={`flex min-h-10 items-center justify-center bg-[var(--color-panel)] p-1 transition ${
+      className={`panel-icon-button flex min-h-10 items-center justify-center bg-[var(--color-panel)] p-1 transition ${
         active
           ? 'relative z-10 bg-[rgba(87,159,255,0.12)] text-[var(--color-text-strong)] shadow-[inset_0_0_0_1px_var(--color-border-strong)]'
           : 'text-[var(--color-text-soft)] hover:bg-[rgba(255,255,255,0.03)]'
       }`}
     >
-      <span className="size-7">
+      <span className="panel-palette-icon size-7">
         <EditToolPreview tool={tool} />
       </span>
     </button>
@@ -1391,10 +1391,10 @@ function ExpandGridButton({ direction, label, onClick }: ExpandGridButtonProps) 
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="grid min-h-11 grid-cols-[1fr_1.75rem] items-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[var(--color-text-soft)] transition hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-strong)]"
+      className="panel-icon-button grid min-h-11 grid-cols-[1fr_1.75rem] items-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[var(--color-text-soft)] transition hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-strong)]"
     >
       <span className="flex justify-center">
-        <span className="size-4.5">
+        <span className="panel-control-icon size-4.5">
           <ArrowIcon direction={direction} />
         </span>
       </span>
@@ -1640,7 +1640,7 @@ type MovementPadProps = {
 
 function MovementPad({ currentFacing, onForward, onTurn }: MovementPadProps) {
   return (
-    <div className="grid grid-cols-3 justify-items-center gap-2">
+    <div className="panel-movement grid grid-cols-3 justify-items-center gap-2">
       <div />
       <div>
         <IconButton
@@ -1657,7 +1657,7 @@ function MovementPad({ currentFacing, onForward, onTurn }: MovementPadProps) {
         onClick={() => onTurn('turn-left')}
         size="square"
       />
-      <div className="flex size-16 items-center justify-center rounded-2xl border border-dashed border-[var(--color-border)] text-center text-lg font-semibold uppercase tracking-[0.2em] text-[var(--color-text-strong)]">
+      <div className="panel-movement-button panel-facing flex size-16 items-center justify-center rounded-2xl border border-dashed border-[var(--color-border)] text-center text-lg font-semibold uppercase tracking-[0.2em] text-[var(--color-text-strong)]">
         {getFacingLabel(currentFacing)}
       </div>
       <IconButton
