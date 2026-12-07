@@ -115,10 +115,10 @@ function App() {
   const currentFacing = selectedFloor?.player.facing ?? 'north';
   const storageDescriptor = useMemo(() => getStorageDescriptor(), []);
   const playerCoordinateLabel = selectedFloor
-    ? formatCellCoordinate(selectedFloor.player)
+    ? formatCellCoordinate(selectedFloor.player, selectedFloor.height)
     : '-';
-  const hoverCoordinateLabel = hoveredMapCoordinate
-    ? formatCellCoordinate(hoveredMapCoordinate)
+  const hoverCoordinateLabel = selectedFloor && hoveredMapCoordinate
+    ? formatCellCoordinate(hoveredMapCoordinate, selectedFloor.height)
     : '-';
   const handleHoverCoordinateChange = useCallback((coordinate: CellCoordinate | null) => {
     setHoveredMapCoordinate((current) =>
@@ -2051,8 +2051,9 @@ function getCellIconKindLabel(kind: CellIconKind) {
   }
 }
 
-function formatCellCoordinate(coordinate: CellCoordinate) {
-  return `${coordinate.x},${coordinate.y}`;
+function formatCellCoordinate(coordinate: CellCoordinate, floorHeight: number) {
+  // NOTE: 内部座標と保存データは左上原点のため、表示時だけ左下原点へ変換する。
+  return `${coordinate.x},${floorHeight - 1 - coordinate.y}`;
 }
 
 function areSameOptionalCellCoordinate(
