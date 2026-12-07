@@ -102,9 +102,8 @@ function App() {
     (state) => state.setPlayerPlacementModeEnabled,
   );
   const setSelectionModeEnabled = useAppStore((state) => state.setSelectionModeEnabled);
-  const setSelectedCellIconKind = useAppStore((state) => state.setSelectedCellIconKind);
+  const applyPaletteChoice = useAppStore((state) => state.applyPaletteChoice);
   const setSelectedFloor = useAppStore((state) => state.setSelectedFloor);
-  const setSelectedTool = useAppStore((state) => state.setSelectedTool);
   const setViewport = useAppStore((state) => state.setViewport);
   const togglePlayerPlacementMode = useAppStore((state) => state.togglePlayerPlacementMode);
   const toggleSelectionMode = useAppStore((state) => state.toggleSelectionMode);
@@ -770,14 +769,20 @@ function App() {
       title="Workspace"
     >
       <section className="space-y-3">
-        <PanelHeading eyebrow="Mouse" title="Edit Tool" body="Available in Explore and Map" />
+        <PanelHeading
+          eyebrow="Mouse"
+          title="Edit Tool"
+          body={selectedMapRect
+            ? 'Click to fill selection. Edge tools include the outer boundary. Undo to revert.'
+            : 'Available in Explore and Map'}
+        />
         <div className="grid grid-cols-4 gap-px bg-[var(--color-border)]">
           {EDIT_TOOL_OPTIONS.map((tool) => (
             <EditToolChoiceButton
               key={tool.value}
               active={selectedTool === tool.value}
               tool={tool.value}
-              onClick={() => setSelectedTool(tool.value)}
+              onClick={() => applyPaletteChoice(tool.value)}
             />
           ))}
         </div>
@@ -797,7 +802,9 @@ function App() {
         <PanelHeading
           eyebrow="Palette"
           title="Cell Icons"
-          body="Explore or Map placement, [ ] cycle, I place"
+          body={selectedMapRect
+            ? 'Click to fill selection. Existing icons and their messages are replaced.'
+            : 'Explore or Map placement, [ ] cycle, I place'}
         />
         <div className="grid grid-cols-3 gap-px bg-[var(--color-border)]">
           {CELL_ICON_KINDS.map((kind) => (
@@ -805,10 +812,7 @@ function App() {
               key={kind}
               active={selectedTool === 'cell-icon' && selectedCellIconKind === kind}
               kind={kind}
-              onClick={() => {
-                setSelectedCellIconKind(kind);
-                setSelectedTool('cell-icon');
-              }}
+              onClick={() => applyPaletteChoice('cell-icon', kind)}
             />
           ))}
         </div>

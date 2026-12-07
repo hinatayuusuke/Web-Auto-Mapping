@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   applyCanvasPrimaryEdit,
   applyCanvasSecondaryEdit,
+  applyEditToolToRect,
   applyForwardEdgeEdit,
   createExploreSeedFloorState,
   expandFloorGrid,
@@ -76,6 +77,7 @@ type AppActions = {
   applyCanvasSecondaryInteraction: (target: MapInteractionTarget) => void;
   applyCanvasSecondaryInteractionPreview: (target: MapInteractionTarget) => void;
   applyForwardEdgeShortcut: (intent: EdgeEditIntent) => void;
+  applyPaletteChoice: (tool: EditTool, kind?: CellIconKind) => void;
   clearSelectedMapRect: () => void;
   clearSelectedMapRectContents: () => void;
   commitCanvasInteractionSession: (snapshot: PersistedDocument) => void;
@@ -201,6 +203,22 @@ export const useAppStore = create<AppStore>((set) => ({
       applyTrackedMutation(state, () => ({
         floors: updateSelectedFloor(state, (floor) => applyForwardEdgeEdit(floor, intent)),
       })),
+    ),
+  applyPaletteChoice: (tool, kind) =>
+    set((state) =>
+      applyTrackedMutation(state, () => {
+        const selectedCellIconKind = kind ?? state.selectedCellIconKind;
+        // WHY: パレットクリックだけを一括適用の起点にし、ショートカットの選択操作は維持する。
+        return {
+          selectedTool: tool,
+          selectedCellIconKind,
+          ...(state.selectedMapRect ? {
+            floors: updateSelectedFloor(state, (floor) =>
+              applyEditToolToRect(floor, state.selectedMapRect!, tool, selectedCellIconKind),
+            ),
+          } : {}),
+        };
+      }),
     ),
   clearSelectedMapRect: () =>
     set((state) => (state.selectedMapRect ? { selectedMapRect: null } : {})),

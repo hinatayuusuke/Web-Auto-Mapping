@@ -3,6 +3,7 @@ import {
   CellCoordinate,
   CellIcon,
   CellIconKind,
+  CellRect,
   CellState,
   EdgeCoordinate,
   EdgeEditIntent,
@@ -721,6 +722,55 @@ export function applyCanvasPrimaryEdit(
     default:
       return floor;
   }
+}
+
+export function applyEditToolToRect(
+  floor: FloorState,
+  rect: CellRect,
+  tool: EditTool,
+  selectedCellIconKind: CellIconKind,
+): FloorState {
+  const { x, y, width, height } = rect;
+  if (
+    ![x, y, width, height].every(Number.isInteger) ||
+    x < 0 || y < 0 || width <= 0 || height <= 0 ||
+    x + width > floor.width || y + height > floor.height
+  ) {
+    throw new RangeError('Selection must contain whole cells within the floor.');
+  }
+
+  let nextFloor = floor;
+  // NOTE: 通常配置と同じ置換・削除ルールを使い、アイコンやメッセージの扱いを統一する。
+  if (tool.startsWith('cell-')) {
+    for (let row = y; row < y + height; row += 1) {
+      for (let column = x; column < x + width; column += 1) {
+        nextFloor = applyCanvasPrimaryEdit(nextFloor, tool, selectedCellIconKind, {
+          kind: 'cell',
+          coordinate: { x: column, y: row },
+        });
+      }
+    }
+    return nextFloor;
+  }
+
+  // NOTE: 外周も対象に含む。境界を共有する範囲外セルの通行可否にも影響する。
+  for (let row = y; row <= y + height; row += 1) {
+    for (let column = x; column < x + width; column += 1) {
+      nextFloor = applyCanvasPrimaryEdit(nextFloor, tool, selectedCellIconKind, {
+        kind: 'edge',
+        coordinate: { axis: 'horizontal', x: column, y: row },
+      });
+    }
+  }
+  for (let row = y; row < y + height; row += 1) {
+    for (let column = x; column <= x + width; column += 1) {
+      nextFloor = applyCanvasPrimaryEdit(nextFloor, tool, selectedCellIconKind, {
+        kind: 'edge',
+        coordinate: { axis: 'vertical', x: column, y: row },
+      });
+    }
+  }
+  return nextFloor;
 }
 
 export function applyCanvasSecondaryEdit(
