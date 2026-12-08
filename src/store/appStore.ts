@@ -125,9 +125,10 @@ type AppActions = {
 
 type AppStore = AppState & AppActions;
 
+// NOTE: 新規マップ・追加フロアの初期サイズ。保存済みフロアのサイズは変更しない。
 const DEFAULT_GRID: GridDimensions = {
-  width: 16,
-  height: 16,
+  width: 20,
+  height: 20,
 };
 
 const DEFAULT_AUTO_MAPPING: AutoMappingLevel = 'basic';
